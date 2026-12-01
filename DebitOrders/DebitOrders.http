@@ -1,0 +1,73 @@
+@DebitOrders_HostAddress = http://localhost:5020
+
+### Submit a new instruction (happy path -> Accepted)
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-001
+
+{
+  "clientReference": "CLIENT-001",
+  "amount": 250.00,
+  "collectionDate": "2026-12-15"
+}
+
+### Repeat the exact same Idempotency-Key -> 200 OK, same instruction, no duplicate submission
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-001
+
+{
+  "clientReference": "CLIENT-001",
+  "amount": 250.00,
+  "collectionDate": "2026-12-15"
+}
+
+### Force a business rejection (REJECT- prefix)
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-002
+
+{
+  "clientReference": "REJECT-CLIENT-002",
+  "amount": 75.00,
+  "collectionDate": "2026-12-15"
+}
+
+### Force a transient failure that recovers on retry (FLAKY- prefix)
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-003
+
+{
+  "clientReference": "FLAKY-CLIENT-003",
+  "amount": 40.00,
+  "collectionDate": "2026-12-15"
+}
+
+### Force retries to exhaust and end Failed (UNAVAILABLE- prefix)
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-004
+
+{
+  "clientReference": "UNAVAILABLE-CLIENT-004",
+  "amount": 60.00,
+  "collectionDate": "2026-12-15"
+}
+
+### Invalid request -> 400 with validation errors
+POST {{DebitOrders_HostAddress}}/instructions
+Content-Type: application/json
+Idempotency-Key: demo-key-005
+
+{
+  "clientReference": "",
+  "amount": -5,
+  "collectionDate": null
+}
+
+### Query an instruction's current status and history (replace {id} with a returned Id)
+GET {{DebitOrders_HostAddress}}/instructions/{id}
+Accept: application/json
+
+###

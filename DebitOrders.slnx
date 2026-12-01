@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DebitOrders\DebitOrders.csproj" />
+  <Project Path="DebitOrders.Tests\DebitOrders.Tests.csproj" />
+</Solution>
